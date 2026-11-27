@@ -1,0 +1,195 @@
+.hall-render-surface {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    min-height: 1px;
+    overflow: hidden;
+    isolation: isolate;
+    background: var(--background)
+}
+
+.hall-render-surface canvas,
+.hall-vector {
+    display: block;
+    width: 100%;
+    height: 100%;
+    touch-action: none
+}
+
+.hall-callouts {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    overflow: hidden;
+    pointer-events: none
+}
+
+.hall-callout {
+    --callout-shift: 0px;
+    --callout-lift: 0px;
+    position: absolute;
+    top: 0;
+    left: 0;
+    visibility: hidden
+}
+
+.hall-callout button {
+    position: absolute;
+    bottom: calc(34px + var(--callout-lift));
+    left: var(--callout-shift);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: auto;
+    padding: 5px 10px 5px 8px;
+    border: 1px solid color-mix(in oklch, var(--foreground) 18%, transparent);
+    border-radius: var(--radius-full);
+    background: var(--background);
+    color: var(--foreground);
+    font: 600 12px/1.15 var(--font-sans);
+    letter-spacing: .01em;
+    white-space: nowrap;
+    pointer-events: auto;
+    cursor: pointer;
+    transform: translateX(-50%)
+}
+
+.hall-callout .callout-body {
+    display: flex;
+    flex-direction: column;
+    gap: 4px
+}
+
+.hall-callout .callout-main {
+    display: flex;
+    align-items: center;
+    gap: 8px
+}
+
+.hall-callout button .callout-copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px
+}
+
+.hall-callout button .callout-copy small {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0;
+    color: var(--secondary-foreground)
+}
+
+.hall-callout button i {
+    width: 6px;
+    height: 6px;
+    flex: none;
+    border-radius: 50%;
+    background: var(--dot, var(--warning))
+}
+
+.hall-callout button .callout-value {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 2px;
+    margin-left: 2px;
+    padding-left: 7px;
+    border-left: 1px solid var(--sheen);
+    font-variant-numeric: tabular-nums;
+    line-height: 1
+}
+
+.hall-callout button .callout-value b {
+    font-weight: 600
+}
+
+.hall-callout button .callout-value small {
+    font-size: 10px;
+    font-weight: 500;
+    color: var(--secondary-foreground)
+}
+
+.hall-callout[data-tone=critical] { --dot: var(--destructive) }
+.hall-callout[data-tone=critical] .callout-copy small { color: var(--destructive) }
+.hall-callout[data-tone=warning] { --dot: var(--warning) }
+.hall-callout[data-tone=protected] { --dot: var(--primary) }
+.hall-callout[data-tone=nominal] { --dot: var(--heat-2) }
+
+.hall-callout.selected button {
+    border-color: var(--foreground)
+}
+
+.hall-callout .leader {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: var(--callout-length, 0px);
+    height: 1px;
+    background: var(--nominal);
+    transform-origin: 0 50%;
+    transform: rotate(var(--callout-angle, 0deg));
+    pointer-events: none
+}
+
+.hall-callout.selected .leader { background: var(--foreground) }
+
+.hall-callout.compact button {
+    gap: 5px;
+    bottom: calc(12px + var(--callout-lift));
+    padding: 2px 7px 2px 6px;
+    font-size: 11px
+}
+
+.hall-callout.compact .callout-value {
+    margin-left: 0;
+    padding-left: 0;
+    border-left: 0;
+    gap: 0;
+    color: var(--dot)
+}
+
+.hall-callout.compact .callout-value small { color: var(--dot) }
+
+.hall-callout.no-stem button {
+    top: 0;
+    bottom: auto;
+    left: 0;
+    transform: translate(calc(-50% + var(--callout-shift)), calc(-50% - var(--callout-lift)))
+}
+
+.hall-vector g[role=button]:focus-visible {
+    outline: none;
+    filter: brightness(1.3)
+}
+
+.hall-callout[data-anchor="P3"] button i,
+.hall-fault-light {
+    animation: hall-dot-flash 1s linear infinite
+}
+
+@keyframes hall-dot-flash {
+    0%, 16% {
+        opacity: 1;
+        box-shadow: 0 0 4px color-mix(in oklch, var(--destructive) 90%, transparent)
+    }
+    28%, 100% {
+        opacity: .45;
+        box-shadow: 0 0 0 transparent
+    }
+}
+
+@keyframes hall-pulse {
+    50% { opacity: .32 }
+}
+
+.hall-fault-lamp {
+    animation: hall-pulse 2.4s ease-in-out infinite
+}
+
+@media (prefers-reduced-motion:reduce) {
+    .hall-callout[data-anchor="P3"] button i,
+    .hall-fault-light,
+    .hall-fault-lamp {
+        animation: none
+    }
+}
